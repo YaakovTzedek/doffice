@@ -2,7 +2,9 @@
 
 Address for every tool: `https://doffice.ai/mcp`
 
-[Watch the video: Full video: connecting Muse to the office](https://ogvltiflbdstwdacyboy.supabase.co/storage/v1/object/public/course-media/office-guides/en-1226/muse.mp4)
+[Watch the video: Full video: connecting Muse to the office](https://ogvltiflbdstwdacyboy.supabase.co/storage/v1/object/public/course-media/office-guides/en-1226b/muse.mp4)
+
+**Want to start work from WhatsApp?** Muse on WhatsApp is not open to every account yet: look for WhatsApp in the Muse settings. If it is not there, write to Muse in its own app, and the rest works the same.
 
 **Step 1: Send Muse the ready message**
 

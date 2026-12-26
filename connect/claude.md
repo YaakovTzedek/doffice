@@ -6,7 +6,7 @@ There are two parts: connect the office to your account, then start Claude Code 
 
 ### Part A: connect the office to Claude
 
-[Watch the video: Full video: connecting Claude to the office](https://ogvltiflbdstwdacyboy.supabase.co/storage/v1/object/public/course-media/office-guides/en-1226/claude.mp4)
+[Watch the video: Full video: connecting Claude to the office](https://ogvltiflbdstwdacyboy.supabase.co/storage/v1/object/public/course-media/office-guides/en-1226b/claude.mp4)
 
 1. In Claude on the computer, open **Settings**, then **Connectors**.
 2. Press **Add custom connector**.
