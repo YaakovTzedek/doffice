@@ -30,7 +30,7 @@ const HELP = `doffice: start Claude Code on this computer from WhatsApp
   --mode <mode>      Claude Code permission mode: ${MODES.join(", ")} (default: acceptEdits)
   --max-runs <n>     most starts in one day (default: 40)
   --max-minutes <n>  most minutes for one task (default: 60)
-  --once             stop after the first task
+  --once             stop after the first task (exit code 2: no answer reached the office)
 
 Stop at any time with Ctrl+C.`;
 
@@ -112,8 +112,9 @@ If the office tools are missing, reply only: OFFICE_TOOLS_MISSING`;
 /** A project file that nobody approved yet does not count: Claude Code ignores it without a screen. */
 const added = (r) => r.code === 0 && !/pending approval/i.test(r.out);
 
-/** The exact address, so a longer look-alike address is never accepted as the office. */
-const isOffice = (r) => (r.out.match(/https?:\/\/[^\s"',)]+/g) || []).some((u) => KNOWN.includes(u));
+/** The address field itself, compared in full: not a look-alike, and not an address that is only mentioned elsewhere. */
+export const addressOf = (out) => /^\s*URL:\s*(\S+)\s*$/im.exec(out)?.[1] || null;
+const isOffice = (r) => KNOWN.includes(addressOf(r.out));
 
 /** What really happened in a run: Claude Code lists every tool call and its result, one JSON per line. */
 export function outcome(out) {
@@ -205,7 +206,7 @@ async function start(o) {
         : left ? "Claude Code finished, but the task still waits in your office. I will try again."
         : "Claude Code finished, but I did not see an answer reach the office. Open the office to check.");
       if (failed >= 3) throw new Error("The same thing failed 3 times, so I stopped. Check with: doffice status");
-      if (good && !left && o.once) return;
+      if (good && !left && o.once) { if (!answered && !asks) process.exitCode = 2; return; }
       if (failed) await sleep(TICK * 4 * failed);
     }
     await sleep(TICK);
@@ -237,5 +238,5 @@ async function main() {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   for (const sig of ["SIGINT", "SIGTERM"]) process.on(sig, () => { child?.kill("SIGTERM"); console.log("\nOff duty."); process.exit(0); });
-  main().then(() => process.exit(0), (e) => { console.error(e.message); process.exit(1); });
+  main().then(() => process.exit(process.exitCode || 0), (e) => { console.error(e.message); process.exit(1); });
 }

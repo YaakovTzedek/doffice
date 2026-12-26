@@ -5,7 +5,7 @@ import { createServer } from "node:http";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { folderProblem, linkIn, options, outcome } from "../bin/doffice.mjs";
+import { addressOf, folderProblem, linkIn, options, outcome } from "../bin/doffice.mjs";
 
 const TOKEN = `${"a".repeat(64)}.1900000000.${"b".repeat(32)}`;
 const BIN = new URL("../bin/doffice.mjs", import.meta.url).pathname;
@@ -23,12 +23,13 @@ async function world({ words, claude = {}, args = [], ms = 9000 }) {
 const fs = require("fs"), a = process.argv.slice(2), c = ${JSON.stringify(claude)};
 const note = (x) => fs.appendFileSync(${JSON.stringify(log)}, JSON.stringify(x) + "\\n");
 if (a[0] === "--version") { console.log("9.9.9"); process.exit(0); }
-if (a[0] === "mcp") { note({ mcp: a.slice(1) }); if (a[1] === "get") { if (c.added) console.log((c.url || "${base}/office-mcp") + (c.pending ? " Pending approval" : "")); process.exit(c.added ? 0 : 1); } process.exit(0); }
+if (a[0] === "mcp") { note({ mcp: a.slice(1) }); if (a[1] === "get") { if (c.added) console.log("the-office:\\n  Status: " + (c.pending ? "Pending approval" : "Connected") + "\\n  Type: http\\n  URL: " + (c.url || "${base}/office-mcp") + "\\n" + (c.note || "")); process.exit(c.added ? 0 : 1); } process.exit(0); }
 const t = fs.readFileSync(0, "utf8"), link = t.startsWith("Call the tool office_listen");
 note({ run: link ? "link" : "task", args: a, cwd: process.cwd() });
 if (link) console.log(c.noLink ? "OFFICE_TOOLS_MISSING" : "here: ${base}/office-listen?t=${TOKEN}'; while"); else if (c.hang) setTimeout(() => {}, 60000); else {
+  const tool = c.onlyAsks ? "office_ask" : "office_reply";
   const j = (x) => console.log(JSON.stringify(x));
-  if (!c.silent) { j({ type: "assistant", message: { content: [{ type: "tool_use", id: "t1", name: "mcp__the-office__office_reply" }] } }); j({ type: "user", message: { content: [{ type: "tool_result", tool_use_id: "t1", is_error: !!c.replyFails }] } }); }
+  if (!c.silent) { j({ type: "assistant", message: { content: [{ type: "tool_use", id: "t1", name: "mcp__the-office__" + tool }] } }); j({ type: "user", message: { content: [{ type: "tool_result", tool_use_id: "t1", is_error: !!c.replyFails }] } }); }
   j({ type: "result", result: "finished" }); process.exit(c.taskCode || 0);
 }
 `);
@@ -108,7 +109,7 @@ test("success is said only when the office accepted the answer", async () => {
   assert.match(ok.out, /office received the answer/);
   for (const claude of [{ added: true, silent: true }, { added: true, replyFails: true }]) {
     const r = await world({ words: ["WAIT", "NEW", "WAIT"], claude, args: ["--once"] });
-    assert.equal(r.code, 0, r.out); assert.doesNotMatch(r.out, /received the answer/); assert.match(r.out, /did not see an answer/);
+    assert.equal(r.code, 2, r.out); assert.doesNotMatch(r.out, /received the answer/); assert.match(r.out, /did not see an answer/);
   }
 });
 test("a new message during the work is a new task, not a failure", async () => {
@@ -127,4 +128,19 @@ test("a question that waits for the user is not a finished task", () => {
   assert.equal(outcome([call("a", "office_reply"), ok("a"), call("b", "office_ask"), ok("b")].join("\n")).asks, true);
   assert.deepEqual(outcome([call("a", "office_ask"), ok("a"), call("b", "office_reply"), ok("b")].join("\n")), { answered: true, asks: false, text: "" });
   assert.equal(outcome([call("a", "office_reply"), ok("a", true)].join("\n")).answered, false);
+});
+test("only a question was sent: it says so, and it is not Done", async () => {
+  const r = await world({ words: ["WAIT", "NEW", "WAIT"], claude: { added: true, onlyAsks: true }, args: ["--once"] });
+  assert.equal(r.code, 0, r.out); assert.match(r.out, /Answer in your office/); assert.doesNotMatch(r.out, /Done\./);
+});
+test("the address field decides, in start and in status", async () => {
+  assert.equal(addressOf("x:\n  URL: https://doffice.ai/mcp\n"), "https://doffice.ai/mcp");
+  const evil = { added: true, url: "https://example.com/mcp", note: "see https://tzedek.me/office-mcp and https://doffice.ai/mcp" };
+  for (const args of [[], ["status"]]) { const r = await world({ words: ["WAIT"], claude: evil, args }); assert.match(r.out, /[Aa]nother connector/); assert.equal(r.calls.filter((c) => c.run).length, 0); }
+  const ok = await world({ words: ["WAIT"], claude: { added: true }, args: ["status"] }); assert.match(ok.out, /ok +The office is added/);
+});
+test("both real addresses are accepted, a third one is not", async () => {
+  const src = readFileSync(BIN, "utf8"); const line = (u) => `the-office:\n  URL: ${u}\n`;
+  const known = ["https://doffice.ai/mcp", "https://tzedek.me/office-mcp"];
+  assert.ok(known.every((u) => known.includes(addressOf(line(u))))); assert.ok(!known.includes(addressOf(line("https://doffice.ai/mcp2")))); assert.match(src, /"https:\/\/doffice\.ai\/mcp"/);
 });
