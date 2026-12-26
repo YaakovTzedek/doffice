@@ -120,3 +120,11 @@ test("a look-alike address is refused, and words alone are not proof", async () 
   assert.equal(r.code, 1); assert.match(r.out, /another connector/);
   assert.equal(outcome('I called office_reply and it worked').answered, false);
 });
+test("a question that waits for the user is not a finished task", () => {
+  const call = (id, name) => JSON.stringify({ type: "assistant", message: { content: [{ type: "tool_use", id, name: `mcp__the-office__${name}` }] } });
+  const ok = (id, is_error) => JSON.stringify({ type: "user", message: { content: [{ type: "tool_result", tool_use_id: id, is_error }] } });
+  assert.deepEqual(outcome([call("a", "office_ask"), ok("a")].join("\n")), { answered: false, asks: true, text: "" });
+  assert.equal(outcome([call("a", "office_reply"), ok("a"), call("b", "office_ask"), ok("b")].join("\n")).asks, true);
+  assert.deepEqual(outcome([call("a", "office_ask"), ok("a"), call("b", "office_reply"), ok("b")].join("\n")), { answered: true, asks: false, text: "" });
+  assert.equal(outcome([call("a", "office_reply"), ok("a", true)].join("\n")).answered, false);
+});

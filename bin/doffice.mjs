@@ -117,18 +117,22 @@ const isOffice = (r) => (r.out.match(/https?:\/\/[^\s"',)]+/g) || []).some((u) =
 
 /** What really happened in a run: Claude Code lists every tool call and its result, one JSON per line. */
 export function outcome(out) {
-  const asked = new Set();
-  let answered = false, text = "";
+  const calls = new Map();
+  let answered = false, asks = false, text = "";
   for (const line of out.split("\n")) {
     let e; try { e = JSON.parse(line); } catch { continue; }
     if (e?.type === "result") text = String(e.result ?? "");
     const blocks = Array.isArray(e?.message?.content) ? e.message.content : [];
     for (const b of blocks) {
-      if (e.type === "assistant" && b.type === "tool_use" && [`mcp__${SERVER}__office_reply`, `mcp__${SERVER}__office_ask`].includes(b.name)) asked.add(b.id);
-      if (e.type === "user" && b.type === "tool_result" && asked.has(b.tool_use_id) && !b.is_error) answered = true;
+      if (e.type === "assistant" && b.type === "tool_use") calls.set(b.id, b.name);
+      if (e.type !== "user" || b.type !== "tool_result" || b.is_error) continue;
+      const name = calls.get(b.tool_use_id);
+      // The last accepted call decides: a question that still waits for you is not a finished task.
+      if (name === `mcp__${SERVER}__office_reply`) { answered = true; asks = false; }
+      if (name === `mcp__${SERVER}__office_ask`) asks = true;
     }
   }
-  return { answered, text };
+  return { answered, asks, text };
 }
 
 async function connect() {
@@ -189,13 +193,14 @@ async function start(o) {
       s.runs += 1; save(s);
       say("A task came in. Claude Code is working.");
       const r = await claude(["-p", "--output-format", "stream-json", "--verbose", "--permission-mode", o.mode, ...OFFICE, same ? "--resume" : "--session-id", id], { input: TASK_PROMPT, cwd: o.folder, minutes: o.maxMinutes });
-      const { answered, text } = outcome(r.out);
+      const { answered, asks, text } = outcome(r.out);
       const good = r.code === 0 && !text.includes("OFFICE_TOOLS_MISSING");
       Object.assign(s, good ? { session: id, folder: o.folder, sessionDay: day } : { session: null }); save(s);
       // An answer that the office accepted is a success, also when a new message came in meanwhile.
-      const left = good && !answered && (await ask(s.link)) === "NEW";
+      const left = good && !answered && !asks && (await ask(s.link)) === "NEW";
       failed = good && !left ? 0 : failed + 1;
       say(!good ? "Claude Code stopped with a problem: " + (text || r.out).trim().slice(-300)
+        : asks ? "Claude Code asked you something and stopped. Answer in your office."
         : answered ? "Done. The office received the answer."
         : left ? "Claude Code finished, but the task still waits in your office. I will try again."
         : "Claude Code finished, but I did not see an answer reach the office. Open the office to check.");
