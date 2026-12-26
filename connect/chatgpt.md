@@ -48,8 +48,8 @@ In a new chat type `@The office`, pick it and ask it to report there.
 
 **Step 8: Allow it**
 
-The first time, ChatGPT asks. **Always allow** saves a question on every report.
+The first time, ChatGPT asks. Press **Allow once** and see what it does. If you are happy with it, **Always allow** saves a question on every report.
 
 ![ChatGPT asks to use The office](https://tzedek.me/blog-images/ai-office-whatsapp-guide/gpt-permission.webp)
 
-**Want it to start by itself?** In the office, on the Connect tab, press **Turn on** next to ChatGPT and follow the steps. It needs Plus or higher, and the connected Gmail has to be your AI TV email. Without it, open ChatGPT and write: "Check what is waiting for you in The office".
+**Want it to start by itself?** In the office, on the Connect tab, press **Turn on** next to ChatGPT and follow the steps. Then check that it was created right: in ChatGPT, in Work mode, open **Scheduled** and the task "The office". **Trigger** is a new email in Gmail, **Condition** is the subject "The office: new message for ChatGPT", and **Prompt** is the message you copied. It needs Plus or higher, and the connected Gmail has to be your AI TV email. Without it, open ChatGPT and write: "Check what is waiting for you in The office".
