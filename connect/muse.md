@@ -1,6 +1,6 @@
 # Connect Muse
 
-Address for every tool: `https://tzedek.me/office-mcp`
+Address for every tool: `https://doffice.ai/mcp`
 
 [Watch the video: Full video: connecting Muse to the office](https://ogvltiflbdstwdacyboy.supabase.co/storage/v1/object/public/course-media/office-guides/en-1226/muse.mp4)
 
@@ -9,7 +9,7 @@ Address for every tool: `https://tzedek.me/office-mcp`
 Go to muse.ai, open a new chat and paste:
 
 ```text
-Create a Custom Connector named The office for this remote MCP server: https://tzedek.me/office-mcp. Use Streamable HTTP with OAuth authentication.
+Create a Custom Connector named The office for this remote MCP server: https://doffice.ai/mcp. Use Streamable HTTP with OAuth authentication.
 ```
 
 ![A message to Muse asking for a connector named The office](https://tzedek.me/blog-images/ai-office-whatsapp-guide/muse-ask.webp)

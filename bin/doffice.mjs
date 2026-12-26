@@ -9,6 +9,8 @@ import { join, parse, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const BASE = process.env.DOFFICE_URL || "https://tzedek.me";
+/** The address of the connector. The listening link itself is on tzedek.me, where the office runs. */
+const MCP = process.env.DOFFICE_URL ? `${BASE}/office-mcp` : "https://doffice.ai/mcp";
 const CLAUDE = process.env.DOFFICE_CLAUDE || "claude";
 const DIR = process.env.DOFFICE_HOME || join(homedir(), ".doffice");
 const TICK = Number(process.env.DOFFICE_TICK || 15_000);
@@ -108,9 +110,9 @@ async function connect() {
   const has = await claude(["mcp", "get", SERVER]);
   if (!added(has)) {
     say("Adding the office to Claude Code");
-    const add = await claude(["mcp", "add", "--scope", "user", "--transport", "http", SERVER, `${BASE}/office-mcp`]);
+    const add = await claude(["mcp", "add", "--scope", "user", "--transport", "http", SERVER, MCP]);
     if (add.code !== 0) throw new Error("Claude Code could not add the office:\n" + add.out.trim());
-  } else if (!has.out.includes(`${BASE}/office-mcp`)) throw new Error(`Claude Code already has another connector named "${SERVER}". Remove it with: claude mcp remove ${SERVER}`);
+  } else if (!has.out.includes(MCP)) throw new Error(`Claude Code already has another connector named "${SERVER}". Remove it with: claude mcp remove ${SERVER}`);
 }
 async function signIn() {
   say("Sign in to your office in the browser window that opens. It is free.");

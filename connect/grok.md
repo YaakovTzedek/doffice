@@ -1,6 +1,6 @@
 # Connect Grok Bot
 
-Address for every tool: `https://tzedek.me/office-mcp`
+Address for every tool: `https://doffice.ai/mcp`
 
 [Watch the video: Full video: connecting Grok Bot to the office](https://ogvltiflbdstwdacyboy.supabase.co/storage/v1/object/public/course-media/office-guides/en-1226/grok.mp4)
 
@@ -18,7 +18,7 @@ And press **Add a custom connector**.
 
 **Step 3: Fill in name and address**
 
-`The office`, and in Server URL `https://tzedek.me/office-mcp`. Press **Add plugin**.
+`The office`, and in Server URL `https://doffice.ai/mcp`. Press **Add plugin**.
 
 ![The Grok Bot connector form with the office address](https://tzedek.me/blog-images/ai-office-whatsapp-guide/grok-form.webp)
 

@@ -1,6 +1,6 @@
 # Connect Claude and Claude Code
 
-Address for every tool: `https://tzedek.me/office-mcp`
+Address for every tool: `https://doffice.ai/mcp`
 
 There are two parts: connect the office to your account, then start Claude Code in listening mode.
 
@@ -10,7 +10,7 @@ There are two parts: connect the office to your account, then start Claude Code 
 
 1. In Claude on the computer, open **Settings**, then **Connectors**.
 2. Press **Add custom connector**.
-3. Name it `The office` and paste the address `https://tzedek.me/office-mcp`.
+3. Name it `The office` and paste the address `https://doffice.ai/mcp`.
 4. Press **Connect**, sign in with your AI TV account and approve.
 
 ![The tzedek.me approval page for connecting Claude to the office](https://tzedek.me/blog-images/ai-office-whatsapp-guide/en-consent-claude.webp)
@@ -18,7 +18,7 @@ There are two parts: connect the office to your account, then start Claude Code 
 Using Claude Code in the terminal, without the app? Add the office with one command:
 
 ```bash
-claude mcp add --transport http the-office https://tzedek.me/office-mcp
+claude mcp add --transport http the-office https://doffice.ai/mcp
 ```
 
 Then type `/mcp` inside Claude Code, choose the office and finish signing in in the browser.
@@ -36,7 +36,7 @@ Choose the folder it will work in. Start with a new, empty folder and not with a
 You can also copy it from the office: Connect, then **Turn on** next to Claude.
 
 ```text
-Listen to my office from this computer, so I can start work from the phone. Use the connector "The office": call office_listen with agent "claude" and do exactly what it says. Work in this folder unless my message names another one. If the office tools are missing, tell me to connect https://tzedek.me/office-mcp first.
+Listen to my office from this computer, so I can start work from the phone. Use the connector "The office": call office_listen with agent "claude" and do exactly what it says. Work in this folder unless my message names another one. If the office tools are missing, tell me to connect https://doffice.ai/mcp first.
 ```
 
 ![The instructions for running Claude Code on the computer, inside the office](https://tzedek.me/blog-images/ai-office-whatsapp-guide/en-computer.webp)

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "ai.doffice/office",
+  "title": "doffice",
+  "description": "Give Claude, ChatGPT, Grok and Muse one shared office: tasks, reviews and approvals on your phone.",
+  "websiteUrl": "https://doffice.ai",
+  "repository": {
+    "url": "https://github.com/YaakovTzedek/doffice",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://doffice.ai/mcp"
+    }
+  ]
+}

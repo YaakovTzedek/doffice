@@ -57,8 +57,10 @@ Send the first task from [your office](https://tv.tzedek.me/office/?lang=en) in 
 The address is the same for all of them:
 
 ```text
-https://tzedek.me/office-mcp
+https://doffice.ai/mcp
 ```
+
+You sign in on tzedek.me, the site that runs doffice, so its name shows on the approval page and in some of the screenshots.
 
 Step by step, with screenshots: [Claude](connect/claude.md) · [ChatGPT](connect/chatgpt.md) · [Grok Bot](connect/grok.md) · [Muse, for WhatsApp](connect/muse.md)
 

@@ -1,6 +1,6 @@
 # Connect ChatGPT
 
-Address for every tool: `https://tzedek.me/office-mcp`
+Address for every tool: `https://doffice.ai/mcp`
 
 [Watch the video: Full video: connecting ChatGPT to the office](https://ogvltiflbdstwdacyboy.supabase.co/storage/v1/object/public/course-media/office-guides/en-1226/gpt.mp4)
 
@@ -12,7 +12,7 @@ At chatgpt.com on the computer, in the side menu. Press **Add**, then **Add cust
 
 **Step 2: Fill in name and address**
 
-The name is `The office`, and below it `https://tzedek.me/office-mcp`. Leave Authentication on OAuth.
+The name is `The office`, and below it `https://doffice.ai/mcp`. Leave Authentication on OAuth.
 
 ![The Add custom MCP server form with the name The office and the address](https://tzedek.me/blog-images/ai-office-whatsapp-guide/gpt-form.webp)
 
