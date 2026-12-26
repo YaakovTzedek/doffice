@@ -1,0 +1,92 @@
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { chmodSync, existsSync, mkdtempSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import { homedir, tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+import { folderProblem, linkIn, options } from "../bin/doffice.mjs";
+
+const TOKEN = `${"a".repeat(64)}.1900000000.${"b".repeat(32)}`;
+const BIN = new URL("../bin/doffice.mjs", import.meta.url).pathname;
+
+/** A pretend office and a pretend Claude Code, so the tests use no account and no AI. */
+async function world({ words, claude = {}, args = [], ms = 9000 }) {
+  const dir = mkdtempSync(join(tmpdir(), "doffice-")), log = join(dir, "log"), work = mkdtempSync(join(tmpdir(), "work-"));
+  let i = 0;
+  const srv = createServer((q, r) => { const w = words[Math.min(i++, words.length - 1)]; if (w === "500") r.statusCode = 500; r.end(w); });
+  await new Promise((r) => srv.listen(0, "127.0.0.1", r));
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  const fake = join(dir, "claude");
+  writeFileSync(log, "");
+  writeFileSync(fake, `#!/usr/bin/env node
+const fs = require("fs"), a = process.argv.slice(2), c = ${JSON.stringify(claude)};
+const note = (x) => fs.appendFileSync(${JSON.stringify(log)}, JSON.stringify(x) + "\\n");
+if (a[0] === "--version") { console.log("9.9.9"); process.exit(0); }
+if (a[0] === "mcp") { note({ mcp: a.slice(1) }); if (a[1] === "get") { if (c.added) console.log((c.url || "${base}/office-mcp") + (c.pending ? " Pending approval" : "")); process.exit(c.added ? 0 : 1); } process.exit(0); }
+const t = fs.readFileSync(0, "utf8"), link = t.startsWith("Call the tool office_listen");
+note({ run: link ? "link" : "task", args: a, cwd: process.cwd() });
+if (link) console.log(c.noLink ? "OFFICE_TOOLS_MISSING" : "here: ${base}/office-listen?t=${TOKEN}'; while"); else { console.log("ok"); process.exit(c.taskCode || 0); }
+`);
+  chmodSync(fake, 0o755);
+  const p = spawn(process.execPath, [BIN, ...args], { cwd: work, env: { ...process.env, DOFFICE_URL: base, DOFFICE_CLAUDE: fake, DOFFICE_HOME: join(dir, "home"), DOFFICE_TICK: "15" } });
+  let out = ""; p.stdout.on("data", (d) => (out += d)); p.stderr.on("data", (d) => (out += d));
+  const timer = setTimeout(() => p.kill("SIGKILL"), ms);
+  const code = await new Promise((r) => p.on("close", r));
+  clearTimeout(timer); srv.close();
+  return { code, out, state: join(dir, "home/state.json"), calls: readFileSync(log, "utf8").trim().split("\n").filter(Boolean).map((x) => JSON.parse(x)) };
+}
+
+test("connects, waits without AI, runs the task once and stops with --once", async () => {
+  const r = await world({ words: ["WAIT", "WAIT", "500", "NEW", "WAIT"], args: ["--once"] });
+  assert.equal(r.code, 0, r.out);
+  assert.deepEqual(r.calls.filter((c) => c.run).map((c) => c.run), ["link", "task"]);
+  assert.ok(r.calls.some((c) => c.mcp?.[0] === "add" && c.mcp.at(-1).endsWith("/office-mcp")));
+  const a = r.calls.at(-1).args;
+  assert.equal(a[a.indexOf("--permission-mode") + 1], "acceptEdits");
+  assert.ok(!a.join(" ").includes("bypass") && !a.join(" ").includes("dangerously"));
+  assert.match(r.out, /No connection[\s\S]*Connected again/);
+  assert.equal(statSync(r.state).mode & 0o777, 0o600, "the private link is readable only by its owner");
+  assert.ok(!r.out.includes(TOKEN), "the private link is never printed");
+});
+test("an ended line is opened again", async () => {
+  const r = await world({ words: ["WAIT", "END", "NEW", "WAIT"], claude: { added: true }, args: ["--once"] });
+  assert.equal(r.code, 0, r.out);
+  assert.deepEqual(r.calls.filter((c) => c.run).map((c) => c.run), ["link", "link", "task"]);
+});
+test("a task that keeps failing stops after 3 starts", async () => {
+  const r = await world({ words: ["NEW"], claude: { added: true, taskCode: 1 } });
+  assert.equal(r.code, 1); assert.equal(r.calls.filter((c) => c.run === "task").length, 3); assert.match(r.out, /failed 3 times/);
+});
+test("a message that is never read does not start Claude forever", async () => {
+  const r = await world({ words: ["NEW"], claude: { added: true } });
+  assert.equal(r.calls.filter((c) => c.run === "task").length, 3); assert.equal(r.code, 1);
+});
+test("no office tools: one sign-in, then a clear stop", async () => {
+  const r = await world({ words: ["WAIT"], claude: { added: true, noLink: true } });
+  assert.equal(r.code, 1); assert.equal(r.calls.filter((c) => c.mcp?.[0] === "login").length, 1); assert.match(r.out, /did not answer/);
+});
+test("another connector with the same name is not used", async () => {
+  const r = await world({ words: ["WAIT"], claude: { added: true, url: "https://example.com/mcp" } });
+  assert.equal(r.code, 1); assert.match(r.out, /another connector/); assert.equal(r.calls.filter((c) => c.run).length, 0);
+});
+test("an office that waits for approval in a project file is added properly", async () => {
+  const r = await world({ words: ["WAIT", "NEW", "WAIT"], claude: { added: true, pending: true }, args: ["--once"] });
+  assert.equal(r.code, 0, r.out); assert.ok(r.calls.some((c) => c.mcp?.[0] === "add"));
+});
+test("a day limit", async () => {
+  const r = await world({ words: ["WAIT", "NEW", "WAIT", "NEW"], claude: { added: true }, args: ["--max-runs", "1"], ms: 1500 });
+  assert.equal(r.calls.filter((c) => c.run === "task").length, 1); assert.match(r.out, /Reached 1 starts/);
+});
+test("options, folder and link checks", () => {
+  assert.equal(options([]).command, "start");
+  assert.throws(() => options(["--mode", "bypassPermissions"]), /--mode/);
+  assert.throws(() => options(["dance"]), /do not know/);
+  assert.throws(() => options(["--folder"]), /needs a value/);
+  assert.match(folderProblem(homedir()), /one project folder/); assert.match(folderProblem("/"), /one project folder/);
+  assert.match(folderProblem("/no/such/place"), /no folder/); assert.equal(folderProblem(mkdtempSync(join(tmpdir(), "f-"))), null);
+  assert.equal(linkIn(`u='https://tzedek.me/office-listen?t=${TOKEN}'; while`), `https://tzedek.me/office-listen?t=${TOKEN}`);
+  assert.equal(linkIn(`https://evil.example/office-listen?t=${TOKEN}`), null);
+  assert.equal(linkIn(`https://tzedek.me.evil.example/office-listen?t=${TOKEN}`), null);
+  assert.ok(existsSync(BIN));
+});

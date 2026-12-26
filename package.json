@@ -1,0 +1,14 @@
+{
+  "name": "doffice",
+  "version": "0.1.0",
+  "description": "Start Claude Code on your computer from WhatsApp. No AI runs while it waits.",
+  "type": "module",
+  "bin": { "doffice": "bin/doffice.mjs" },
+  "files": ["bin", "README.md", "LICENSE"],
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node --test test/*.test.mjs" },
+  "keywords": ["claude-code", "claude", "chatgpt", "grok", "whatsapp", "mcp", "ai-agents", "multi-agent", "remote"],
+  "homepage": "https://doffice.ai",
+  "repository": { "type": "git", "url": "git+https://github.com/YaakovTzedek/doffice.git" },
+  "license": "MIT"
+}
