@@ -2,7 +2,7 @@
 
 Address for every tool: `https://doffice.ai/mcp`
 
-[Watch the video: Full video: connecting ChatGPT to the office](https://ogvltiflbdstwdacyboy.supabase.co/storage/v1/object/public/course-media/office-guides/en-1226b/gpt.mp4)
+[Watch the video: Full video: connecting ChatGPT to the office](https://ogvltiflbdstwdacyboy.supabase.co/storage/v1/object/public/course-media/office-guides/en-1226b/gpt2.mp4)
 
 **Step 1: Open Plugins**
 
