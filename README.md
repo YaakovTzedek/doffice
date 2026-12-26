@@ -40,6 +40,10 @@ Then type `/mcp`, choose the office and sign in. Or copy [`.mcp.json`](.mcp.json
 
 A message is not lost if a tool is asleep. It waits in the office until the tool next opens it.
 
+## And after work
+
+Play Texas Hold'em against your own AIs in the office's Games tab. Each one sees only its own cards, bets by itself and talks at the table. Play chips only, no money.
+
 ## Safety
 
 - The tools are told to ask before they publish, send, pay, delete or change permissions. This is an instruction, not a technical block. Keep each tool's own permission prompts on.
