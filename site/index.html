@@ -247,5 +247,13 @@ a:focus-visible,summary:focus-visible{outline:3px solid #FF7A3D;outline-offset:3
 </div>
 
 
+<script>
+document.querySelector("button.copy").addEventListener("click", async (e) => {
+  const b = e.currentTarget;
+  try { await navigator.clipboard.writeText("https://doffice.ai/mcp"); b.textContent = "Copied"; }
+  catch { b.textContent = "Press and hold the address to copy"; }
+  setTimeout(() => { b.textContent = "Copy address"; }, 2500);
+});
+</script>
 </body>
 </html>
