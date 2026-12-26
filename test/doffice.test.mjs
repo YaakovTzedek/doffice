@@ -127,7 +127,7 @@ test("a question that waits for the user is not a finished task", () => {
   const ok = (id, is_error) => JSON.stringify({ type: "user", message: { content: [{ type: "tool_result", tool_use_id: id, is_error }] } });
   assert.deepEqual(outcome([call("a", "office_ask"), ok("a")].join("\n")), { answered: false, asks: true, text: "" });
   assert.equal(outcome([call("a", "office_reply"), ok("a"), call("b", "office_ask"), ok("b")].join("\n")).asks, true);
-  assert.deepEqual(outcome([call("a", "office_ask"), ok("a"), call("b", "office_reply"), ok("b")].join("\n")), { answered: true, asks: false, text: "" });
+  assert.deepEqual(outcome([call("a", "office_ask"), ok("a"), call("b", "office_reply"), ok("b")].join("\n")), { answered: true, asks: true, text: "" }); // the answer may belong to another task
   assert.equal(outcome([call("a", "office_reply"), ok("a", true)].join("\n")).answered, false);
 });
 test("only a question was sent: it says so, and it is not Done", async () => {

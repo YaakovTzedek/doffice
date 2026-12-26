@@ -128,8 +128,8 @@ export function outcome(out) {
       if (e.type === "assistant" && b.type === "tool_use") calls.set(b.id, b.name);
       if (e.type !== "user" || b.type !== "tool_result" || b.is_error) continue;
       const name = calls.get(b.tool_use_id);
-      // The last accepted call decides: a question that still waits for you is not a finished task.
-      if (name === `mcp__${SERVER}__office_reply`) { answered = true; asks = false; }
+      // An answer never hides a question: they can belong to two different tasks, so both are told.
+      if (name === `mcp__${SERVER}__office_reply`) answered = true;
       if (name === `mcp__${SERVER}__office_ask`) asks = true;
     }
   }
@@ -201,6 +201,7 @@ async function start(o) {
       const left = good && !answered && !asks && (await ask(s.link)) === "NEW";
       failed = good && !left ? 0 : failed + 1;
       say(!good ? "Claude Code stopped with a problem: " + (text || r.out).trim().slice(-300)
+        : asks && answered ? "The office received an answer, and also a question. Open your office to see if something waits for you."
         : asks ? "Claude Code asked you something and stopped. Answer in your office."
         : answered ? "Done. The office received the answer."
         : left ? "Claude Code finished, but the task still waits in your office. I will try again."
