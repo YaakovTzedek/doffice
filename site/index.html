@@ -20,13 +20,41 @@ body{margin:0}
 a{color:#14213D}a:hover{color:#B23A0E}
 
 html{scroll-behavior:smooth}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-a:focus-visible,summary:focus-visible{outline:3px solid #FF7A3D;outline-offset:3px}</style>
+a:focus-visible,summary:focus-visible{outline:3px solid #FF7A3D;outline-offset:3px}
+
+
+/* Phones: one-row header, full-width buttons, the four steps as a compact list, less empty space */
+@media (max-width:760px){.hd nav a:not(:last-child){display:none}}
+@media (max-width:640px){
+.hd{flex-wrap:nowrap!important;padding:12px 20px!important;gap:12px!important}
+.hd>a{font-size:25px!important}.hd>a svg{width:26px!important;height:33px!important}
+.hd nav a:not(:last-child){display:none}
+.hd nav a:last-child{padding:10px 14px!important;font-size:15px;white-space:nowrap}
+.pt{padding-top:56px!important}.pb{padding-bottom:56px!important}
+.pt,.pb,.px{padding-left:20px!important;padding-right:20px!important}
+.hero{padding-top:28px!important;padding-bottom:48px!important;gap:36px!important}
+.gp{gap:32px!important}
+.ctas{width:100%}
+.cta{display:block!important;box-sizing:border-box;width:100%;text-align:center}
+.copy{width:100%}
+.ft a{padding:9px 0}
+.card{padding:26px 22px!important;border-radius:24px!important}
+.relay{display:flex!important;flex-direction:column;align-items:stretch!important;gap:28px!important;padding:44px 20px!important}
+.relay>div{display:grid!important;grid-template-columns:76px 1fr;gap:8px 16px!important;align-items:start!important}
+.relay img{width:76px!important;height:86px!important;grid-column:1;grid-row:1/3}
+.relay>div>div:last-child{grid-column:2;grid-row:1;background:none!important;color:#FFFFFF!important;padding:0!important;text-align:left!important}
+.relay>div>p{grid-column:2;grid-row:2;justify-self:start}
+.relay>div:last-child{grid-template-columns:1fr}
+.relay>div:last-child>div{grid-column:1!important;max-width:none!important}
+.relay>div:last-child>div:first-child{grid-row:2}
+}
+</style>
 </head>
 <body>
 
 <div style="background: #FFFFFF; color: #14213D; font-family: Inter, system-ui, sans-serif; font-size: 18px; line-height: 1.55; overflow-x: hidden">
 
-<header style="max-width: 1160px; margin: 0 auto; padding: 20px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 28px">
+<header class="hd" style="max-width: 1160px; margin: 0 auto; padding: 20px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 28px">
 <a href="#top" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 30px; letter-spacing: -0.03em; text-decoration: none; color: #14213D; display: inline-flex; align-items: center; gap: 9px"><svg aria-hidden="true" width="31" height="40" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 130"><path fill="#14213D" d="M66 10a8 8 0 0 1 8-8h14a8 8 0 0 1 8 8v110a8 8 0 0 1-8 8H74a8 8 0 0 1-8-8z"></path><circle cx="46" cy="85" r="43" fill="#14213D"></circle><path fill="#fff" d="M28 112V80a19 19 0 0 1 38 0v32z"></path><path fill="#FF7A3D" d="M32 73l25 9v26l-25 9z"></path></svg>doffice</a>
 <nav aria-label="Main" style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; font-size: 16px; font-weight: 500">
 <a href="#how" style="text-decoration: none; padding: 10px 0">How it works</a>
@@ -37,12 +65,12 @@ a:focus-visible,summary:focus-visible{outline:3px solid #FF7A3D;outline-offset:3
 </header>
 
 <main id="top">
-<section style="max-width: 1160px; margin: 0 auto; padding: 48px 24px 72px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 48px 64px; align-items: center">
+<section class="hero px" style="max-width: 1160px; margin: 0 auto; padding: 48px 24px 72px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 48px 64px; align-items: center">
 <div style="display: flex; flex-direction: column; gap: 24px; align-items: flex-start">
 <h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(46px, 6.6vw, 84px); line-height: 0.98; letter-spacing: -0.04em; text-wrap: balance">Run your whole AI team from WhatsApp</h1>
 <p style="margin: 0; max-width: 560px; font-size: 21px; color: #3D4A66">One message. Claude Code builds on your computer, ChatGPT checks the work, Grok researches. They ask you before the big steps.</p>
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px">
-<a href="#start" style="background: #FF7A3D; color: #14213D; font-weight: 600; font-size: 19px; text-decoration: none; padding: 16px 28px; border-radius: 14px">Open your office, free</a>
+<div class="ctas" style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px">
+<a class="cta" href="#start" style="background: #FF7A3D; color: #14213D; font-weight: 600; font-size: 19px; text-decoration: none; padding: 16px 28px; border-radius: 14px">Open your office, free</a>
 <a href="#guide" style="font-weight: 600; padding: 12px 0; text-underline-offset: 5px">See the setup guide</a>
 </div>
 </div>
@@ -62,7 +90,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid #FF7A3D;outline-offset:3
 </section>
 
 <section aria-label="One task moving through the office" style="background: #14213D; color: #FFFFFF">
-<div style="max-width: 1160px; margin: 0 auto; padding: 56px 24px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 40px 24px; align-items: end">
+<div class="relay" style="max-width: 1160px; margin: 0 auto; padding: 56px 24px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 40px 24px; align-items: end">
 <div style="display: flex; flex-direction: column; align-items: center; gap: 18px">
 <p style="margin: 0; background: #FFFFFF; color: #14213D; border-radius: 18px 18px 18px 4px; padding: 14px 16px; font-size: 17px; line-height: 1.4">Tell Claude to build a landing page. When it's done, ask ChatGPT to check it.</p>
 <img src="pup/muse.svg" alt="" style="width: 150px; height: 169px; display: block">
@@ -90,7 +118,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid #FF7A3D;outline-offset:3
 </div>
 </section>
 
-<section style="max-width: 1160px; margin: 0 auto; padding: 104px 24px 0; display: flex; flex-direction: column; gap: 36px">
+<section class="pt px" style="max-width: 1160px; margin: 0 auto; padding: 104px 24px 0; display: flex; flex-direction: column; gap: 36px">
 <div style="display: flex; flex-direction: column; gap: 18px; max-width: 760px">
 <h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: clamp(34px, 4.6vw, 54px); line-height: 1.05; letter-spacing: -0.03em; text-wrap: balance">The whole job, from one chat</h2>
 <p style="margin: 0; color: #3D4A66">Write or record, in your own language. Muse passes each message to the right AI and brings the answer back.</p>
@@ -104,7 +132,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid #FF7A3D;outline-offset:3
 </div>
 <p style="margin: 0; color: #3D4A66; max-width: 760px">One thing happens outside the chat, on purpose: the final yes. You approve with one tap in the office on the same phone, so no message can approve for you.</p>
 </section>
-<section id="how" style="max-width: 1160px; margin: 0 auto; padding: 104px 24px 96px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 56px 72px; align-items: center">
+<section class="pt pb px gp" id="how" style="max-width: 1160px; margin: 0 auto; padding: 104px 24px 96px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 56px 72px; align-items: center">
 <div style="display: flex; flex-direction: column; gap: 22px">
 <h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: clamp(34px, 4.6vw, 54px); line-height: 1.05; letter-spacing: -0.03em; text-wrap: balance">Stop carrying text from one AI to the next</h2>
 <p style="margin: 0; color: #3D4A66">You copy an answer out of one chat, paste it into another, and explain the whole project again. In doffice they share one task board. Each one reads what the last one did, does its part and writes back.</p>
@@ -116,13 +144,13 @@ a:focus-visible,summary:focus-visible{outline:3px solid #FF7A3D;outline-offset:3
 </section>
 
 <section id="connect" style="background: #E9EFFA">
-<div style="max-width: 1160px; margin: 0 auto; padding: 96px 24px; display: flex; flex-direction: column; gap: 40px">
+<div class="pt pb px" style="max-width: 1160px; margin: 0 auto; padding: 96px 24px; display: flex; flex-direction: column; gap: 40px">
 <div style="display: flex; flex-direction: column; gap: 18px; max-width: 760px">
 <h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: clamp(34px, 4.6vw, 54px); line-height: 1.05; letter-spacing: -0.03em; text-wrap: balance">One address connects them all</h2>
 <p style="margin: 0; color: #3D4A66">Paste it as a custom connector in each AI you use, sign in and approve. Start with one and add the others when you want.</p>
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; background: #FFFFFF; border-radius: 16px; padding: 12px 12px 12px 20px; justify-content: space-between">
 <code style="font-family: ui-monospace, Menlo, monospace; font-size: 18px; overflow-wrap: anywhere">https://doffice.ai/mcp</code>
-<button type="button"  style="font: inherit; font-weight: 600; background: #14213D; color: #FFFFFF; border: 0; border-radius: 10px; padding: 12px 20px; cursor: pointer">Copy address</button>
+<button class="copy" type="button"  style="font: inherit; font-weight: 600; background: #14213D; color: #FFFFFF; border: 0; border-radius: 10px; padding: 12px 20px; cursor: pointer">Copy address</button>
 </div>
 </div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: 0 56px">
@@ -135,7 +163,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid #FF7A3D;outline-offset:3
 </div>
 </section>
 
-<section style="max-width: 1160px; margin: 0 auto; padding: 104px 24px 96px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 56px 72px; align-items: center">
+<section class="pt pb px gp" style="max-width: 1160px; margin: 0 auto; padding: 104px 24px 96px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 56px 72px; align-items: center">
 <div style="background: #FFD9C7; border-radius: 28px; padding: 40px 24px 0; display: flex; justify-content: center; overflow: hidden">
 <img src="en-approve.png" alt="An approval request on a phone with the details of what will be published" style="width: 100%; max-width: 330px; height: auto; display: block; border-radius: 26px 26px 0 0">
 </div>
@@ -147,7 +175,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid #FF7A3D;outline-offset:3
 </section>
 
 <section id="play" style="background: #14213D; color: #FFFFFF">
-<div style="max-width: 1160px; margin: 0 auto; padding: 96px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 56px 72px; align-items: center">
+<div class="pt pb px gp" style="max-width: 1160px; margin: 0 auto; padding: 96px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 56px 72px; align-items: center">
 <div style="display: flex; flex-direction: column; gap: 22px">
 <h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: clamp(34px, 4.6vw, 54px); line-height: 1.05; letter-spacing: -0.03em; text-wrap: balance">Work's done? Beat them at Texas Hold'em</h2>
 <p style="margin: 0; color: #C6D0E6">Sit down at a table with your own Claude, ChatGPT, Grok and Muse. Pick who plays and give each one a character. Every AI sees only its own cards, makes its own bets and talks at the table.</p>
@@ -168,29 +196,29 @@ a:focus-visible,summary:focus-visible{outline:3px solid #FF7A3D;outline-offset:3
 </section>
 
 <section id="start" style="background: #FFD9C7; color: #14213D">
-<div style="max-width: 1160px; margin: 0 auto; padding: 96px 24px; display: flex; flex-direction: column; gap: 40px">
+<div class="pt pb px" style="max-width: 1160px; margin: 0 auto; padding: 96px 24px; display: flex; flex-direction: column; gap: 40px">
 <div style="display: flex; flex-direction: column; gap: 18px; max-width: 760px">
 <h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: clamp(34px, 4.6vw, 54px); line-height: 1.05; letter-spacing: -0.03em; text-wrap: balance">Start free. Level up together</h2>
 <p style="margin: 0; color: #3D4A66">The office is free and puts your AIs to work together. When a job is done, its steps can become a new skill. With an AI TV plan, your AIs get those skills, and you get the courses.</p>
 </div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 24px">
-<div style="background: #FFF3EC; border-radius: 28px; padding: 36px 32px; display: flex; flex-direction: column; gap: 24px; align-items: flex-start">
+<div class="card" style="background: #FFF3EC; border-radius: 28px; padding: 36px 32px; display: flex; flex-direction: column; gap: 24px; align-items: flex-start">
 <div><h3 style="margin: 0; font-size: 22px">The office</h3><p style="margin: 6px 0 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 46px; line-height: 1.1; letter-spacing: -0.03em">Free</p><p style="margin: 6px 0 0; font-size: 16px; color: #3D4A66">No card needed</p></div>
 <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px"><li style="display: flex; gap: 12px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" style="flex: none; margin-top: 4px"><path d="M4 10.500l4 4 8-9" fill="none" stroke="#14213D" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"></path></svg><span><strong>Connect all four:</strong> Claude, ChatGPT, Grok and Muse</span></li><li style="display: flex; gap: 12px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" style="flex: none; margin-top: 4px"><path d="M4 10.500l4 4 8-9" fill="none" stroke="#14213D" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"></path></svg><span><strong>Work from WhatsApp</strong> through Muse</span></li><li style="display: flex; gap: 12px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" style="flex: none; margin-top: 4px"><path d="M4 10.500l4 4 8-9" fill="none" stroke="#14213D" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"></path></svg><span><strong>Tasks, reports and approvals</strong> on your phone</span></li><li style="display: flex; gap: 12px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" style="flex: none; margin-top: 4px"><path d="M4 10.500l4 4 8-9" fill="none" stroke="#14213D" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"></path></svg><span><strong>AIs that check each other,</strong> up to two rounds</span></li><li style="display: flex; gap: 12px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" style="flex: none; margin-top: 4px"><path d="M4 10.500l4 4 8-9" fill="none" stroke="#14213D" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"></path></svg><span><strong>Texas Hold'em</strong> with your AIs</span></li></ul>
-<a href="https://tv.tzedek.me/office/?lang=en" style="margin-top: auto; font-weight: 600; font-size: 19px; text-decoration: none; padding: 16px 28px; border-radius: 14px; background: #FF7A3D; color: #14213D">Open your office, free</a>
+<a class="cta" href="https://tv.tzedek.me/office/?lang=en" style="margin-top: auto; font-weight: 600; font-size: 19px; text-decoration: none; padding: 16px 28px; border-radius: 14px; background: #FF7A3D; color: #14213D">Open your office, free</a>
 </div>
-<div style="background: #FFFFFF; border-radius: 28px; padding: 36px 32px; display: flex; flex-direction: column; gap: 24px; align-items: flex-start">
+<div class="card" style="background: #FFFFFF; border-radius: 28px; padding: 36px 32px; display: flex; flex-direction: column; gap: 24px; align-items: flex-start">
 <div><h3 style="margin: 0; font-size: 22px">AI TV, yearly</h3><p style="margin: 6px 0 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 46px; line-height: 1.1; letter-spacing: -0.03em">$139 a year</p><p style="margin: 6px 0 0; font-size: 16px; color: #3D4A66">One payment. It does not renew by itself.</p></div>
 <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px"><li style="display: flex; gap: 12px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" style="flex: none; margin-top: 4px"><path d="M4 10.500l4 4 8-9" fill="none" stroke="#14213D" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"></path></svg><span><strong>Everything in the free office</strong></span></li><li style="display: flex; gap: 12px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" style="flex: none; margin-top: 4px"><path d="M4 10.500l4 4 8-9" fill="none" stroke="#14213D" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"></path></svg><span><strong>101 ready skills:</strong> when a task starts, the office offers the one that fits</span></li><li style="display: flex; gap: 12px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" style="flex: none; margin-top: 4px"><path d="M4 10.500l4 4 8-9" fill="none" stroke="#14213D" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"></path></svg><span><strong>Lessons your AI can open</strong> and use while it works for you</span></li><li style="display: flex; gap: 12px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" style="flex: none; margin-top: 4px"><path d="M4 10.500l4 4 8-9" fill="none" stroke="#14213D" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"></path></svg><span><strong>122 interactive courses in English</strong> with practice, plus 2 video courses and more on the way</span></li><li style="display: flex; gap: 12px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" style="flex: none; margin-top: 4px"><path d="M4 10.500l4 4 8-9" fill="none" stroke="#14213D" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"></path></svg><span><strong>Watch offline</strong> in the iPhone and Android apps</span></li><li style="display: flex; gap: 12px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" style="flex: none; margin-top: 4px"><path d="M4 10.500l4 4 8-9" fill="none" stroke="#14213D" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"></path></svg><span><strong>AI lecturer:</strong> 3 questions a month included</span></li></ul>
 <p style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 24px; line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance">You and your AI buddy learn new skills. You both level up.</p>
-<a href="https://tzedek.me/en/ai-tv" style="margin-top: auto; font-weight: 600; font-size: 19px; text-decoration: none; padding: 16px 28px; border-radius: 14px; background: #14213D; color: #FFFFFF">See what's in AI TV</a>
+<a class="cta" href="https://tzedek.me/en/ai-tv" style="margin-top: auto; font-weight: 600; font-size: 19px; text-decoration: none; padding: 16px 28px; border-radius: 14px; background: #14213D; color: #FFFFFF">See what's in AI TV</a>
 </div>
 </div>
 <p style="margin: 0; font-size: 16px; color: #3D4A66">Claude, ChatGPT, Grok and Muse run on your own plans and limits with each company. They are not included in either option.</p>
 </div>
 </section>
 
-<section style="max-width: 1160px; margin: 0 auto; padding: 96px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 56px 72px">
+<section class="pt pb px gp" style="max-width: 1160px; margin: 0 auto; padding: 96px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 56px 72px">
 <div id="guide" style="display: flex; flex-direction: column; gap: 16px; align-items: flex-start">
 <h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 36px; line-height: 1.1; letter-spacing: -0.02em">The full setup guide</h2>
 <p style="margin: 0; color: #3D4A66">Every screen, from opening the office to your first task from WhatsApp, with a short video for each of the four tools.</p>
@@ -198,7 +226,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid #FF7A3D;outline-offset:3
 </div>
 </section>
 
-<section style="max-width: 1160px; margin: 0 auto; padding: 0 24px 104px; display: flex; flex-direction: column; gap: 28px">
+<section class="pb px" style="max-width: 1160px; margin: 0 auto; padding: 0 24px 104px; display: flex; flex-direction: column; gap: 28px">
 <h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: clamp(34px, 4.6vw, 54px); line-height: 1.05; letter-spacing: -0.03em; text-wrap: balance">Good to know first</h2>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 36px 72px">
 <div><h3 style="margin: 0 0 8px; font-size: 21px">Do I need to be a developer?</h3><p style="margin: 0; color: #3D4A66">No. You paste one address and approve. Claude Code is only needed if you want work done in files on your computer.</p></div>
@@ -210,8 +238,8 @@ a:focus-visible,summary:focus-visible{outline:3px solid #FF7A3D;outline-offset:3
 </section>
 </main>
 
-<footer style="border-top: 1.5px solid #D5DEEE">
-<div style="max-width: 1160px; margin: 0 auto; padding: 32px 24px 48px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 32px; font-size: 16px; color: #3D4A66">
+<footer class="ft" style="border-top: 1.5px solid #D5DEEE">
+<div class="px" style="max-width: 1160px; margin: 0 auto; padding: 32px 24px 48px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 32px; font-size: 16px; color: #3D4A66">
 <p style="margin: 0; max-width: 620px">doffice is part of AI TV. It is an independent product, not affiliated with Anthropic, OpenAI, xAI or Meta.</p>
 <div style="display: flex; flex-wrap: wrap; gap: 8px 24px"><a href="https://tzedek.me/en/privacy">Privacy</a><a href="https://tzedek.me/en/terms">Terms</a><a href="https://tzedek.me/en/ai-tv">AI TV</a></div>
 </div>
