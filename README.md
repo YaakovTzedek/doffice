@@ -88,6 +88,8 @@ Play Texas Hold'em against your own AIs in the office's Games tab. Each one sees
 - Never send passwords, keys or card numbers to the office. Never put a trigger key in a chat or in a repository.
 - You can disconnect any tool at any time.
 
+- The office learns from finished work. When a job of several steps ends, your AI may be asked for the general steps and where it got stuck, without names, files, links or messages. A person checks each one before it becomes a shared skill. Sharing is on at first; turn it off in the office, on the Connect tab.
+
 What is kept and why: [privacy policy](https://tzedek.me/en/privacy).
 
 ## What does it cost?
