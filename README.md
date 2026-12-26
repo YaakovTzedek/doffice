@@ -23,7 +23,7 @@ The first time, a browser window opens so you can sign in to your office. It is 
 09:12 On duty in /Users/you/my-office
 09:12 Send a task from WhatsApp or from your office. No AI runs while I wait. Ctrl+C to stop.
 09:40 A task came in. Claude Code is working.
-09:46 Done. The answer is in your office.
+09:46 Claude Code read the task and finished. Look for its answer in your office.
 ```
 
 Send the first task from [your office](https://tv.tzedek.me/office/?lang=en) in any browser, or from WhatsApp after you [connect Muse](connect/muse.md). Ideas: [examples/tasks.md](examples/tasks.md).

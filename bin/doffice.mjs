@@ -175,9 +175,11 @@ async function start(o) {
       // Still waiting after a good run means that nothing was read, so it counts as a miss too.
       const left = good && (await ask(s.link)) === "NEW";
       failed = good && !left ? 0 : failed + 1;
-      say(good ? "Done. The answer is in your office." : "Claude Code stopped with a problem: " + r.out.trim().slice(-300));
+      say(!good ? "Claude Code stopped with a problem: " + r.out.trim().slice(-300)
+        : left ? "Claude Code finished, but the task still waits in your office. I will try again."
+        : "Claude Code read the task and finished. Look for its answer in your office.");
       if (failed >= 3) throw new Error("The same thing failed 3 times, so I stopped. Check with: doffice status");
-      if (good && o.once) return;
+      if (good && !left && o.once) return;
       if (failed) await sleep(TICK * 4 * failed);
     }
     await sleep(TICK);
