@@ -6,6 +6,8 @@
 
 [doffice.ai](https://doffice.ai) · [Connect your AIs](#connect-the-rest-of-the-team) · [How it works](#how-it-works) · [What is open and what is not](#what-is-open-and-what-is-not)
 
+> **Early version.** The office is live. This program for your computer is new (0.1) and has had little use outside our tests. Try it in an empty folder first, and [tell us](https://github.com/YaakovTzedek/doffice/issues) what breaks.
+
 ## Start
 
 You need [Claude Code](https://claude.com/claude-code) and Node 18 or newer.
