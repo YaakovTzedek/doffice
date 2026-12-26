@@ -46,4 +46,4 @@ And ask it to report in the office.
 
 ![A task for Grok Bot that asks it to report in The office](https://tzedek.me/blog-images/ai-office-whatsapp-guide/grok-task.webp)
 
-**Want it to start by itself?** In the office press **Turn on** next to Grok, send it the ready message, and copy the address and the key from the routine it creates. On the free quota it may stop in the middle of the day.
+**Want it to start by itself?** In the office press **Turn on** next to Grok, send it the ready message, and copy the address and the key from the routine it creates: Details, **Routines**, the routine "The office", then **Webhook URL** and **Webhook key**. On the free quota it may stop in the middle of the day.

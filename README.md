@@ -36,6 +36,7 @@ Send the first task from [your office](https://tv.tzedek.me/office/?lang=en) in 
 | `--folder <path>` | Where Claude Code works. The default is this folder |
 | `--mode <mode>` | Claude Code's permission mode. The default, `acceptEdits`, edits files in the folder, and anything else needs a permission you already gave |
 | `--max-runs <n>` | Most starts in one day. The default is 40 |
+| `--max-minutes <n>` | Most minutes for one task, so a stuck one does not hold the next. The default is 60 |
 | `--once` | Stop after the first task |
 
 ## How it works
@@ -61,6 +62,8 @@ The address is the same for all of them:
 ```text
 https://doffice.ai/mcp
 ```
+
+The guide on tzedek.me shows `https://tzedek.me/office-mcp`. It is the same office. If you connected with it, there is nothing to change.
 
 You sign in on tzedek.me, the site that runs doffice, so its name shows on the approval page and in some of the screenshots.
 

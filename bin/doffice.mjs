@@ -13,6 +13,8 @@ const BASE = process.env.DOFFICE_URL || "https://tzedek.me";
 const MCP = process.env.DOFFICE_URL ? `${BASE}/office-mcp` : "https://doffice.ai/mcp";
 const CLAUDE = process.env.DOFFICE_CLAUDE || "claude";
 const DIR = process.env.DOFFICE_HOME || join(homedir(), ".doffice");
+/** The same office answers on both addresses, and the guide on tzedek.me uses the second one. */
+const KNOWN = [MCP, `${BASE}/office-mcp`];
 const TICK = Number(process.env.DOFFICE_TICK || 15_000);
 const SERVER = "the-office";
 const MODES = ["acceptEdits", "auto", "manual", "plan"];
@@ -27,12 +29,13 @@ const HELP = `doffice: start Claude Code on this computer from WhatsApp
   --folder <path>    where Claude Code works (default: this folder)
   --mode <mode>      Claude Code permission mode: ${MODES.join(", ")} (default: acceptEdits)
   --max-runs <n>     most starts in one day (default: 40)
+  --max-minutes <n>  most minutes for one task (default: 60)
   --once             stop after the first task
 
 Stop at any time with Ctrl+C.`;
 
 export function options(argv) {
-  const o = { command: "start", folder: process.cwd(), mode: "acceptEdits", maxRuns: 40, once: false };
+  const o = { command: "start", folder: process.cwd(), mode: "acceptEdits", maxRuns: 40, maxMinutes: 60, once: false };
   const rest = [...argv];
   if (rest[0] && !rest[0].startsWith("-")) o.command = rest.shift();
   while (rest.length) {
@@ -41,6 +44,7 @@ export function options(argv) {
     if (a === "--folder") o.folder = resolve(value());
     else if (a === "--mode") o.mode = value();
     else if (a === "--max-runs") o.maxRuns = Number(value());
+    else if (a === "--max-minutes") o.maxMinutes = Number(value());
     else if (a === "--once") o.once = true;
     else if (a === "--help" || a === "-h") o.command = "help";
     else throw new Error(`I do not know ${a}. Try: doffice --help`);
@@ -48,14 +52,16 @@ export function options(argv) {
   if (!["start", "setup", "status", "forget", "help"].includes(o.command)) throw new Error(`I do not know "${o.command}". Try: doffice --help`);
   if (!MODES.includes(o.mode)) throw new Error(`--mode must be one of: ${MODES.join(", ")}`);
   if (!Number.isInteger(o.maxRuns) || o.maxRuns < 1) throw new Error("--max-runs must be a whole number above 0");
+  if (!(o.maxMinutes > 0 && o.maxMinutes <= 1440)) throw new Error("--max-minutes must be a number from 1 to 1440");
   return o;
 }
 
-/** Claude Code may change files in the folder it works in, so a whole home folder or disk is refused. */
+/** Claude Code may change files in the folder it works in, so a whole home folder, a disk and the shared folders in it are refused. */
 export function folderProblem(folder) {
   if (!existsSync(folder)) return `There is no folder ${folder}`;
-  const real = realpathSync(folder);
-  if (real === realpathSync(homedir()) || real === parse(real).root) return "Choose one project folder, not your whole home folder or disk. For example:\n  mkdir my-office && cd my-office";
+  const real = realpathSync(folder), home = realpathSync(homedir());
+  const wide = [home, ...["Documents", "Desktop", "Downloads", "Library", "Pictures", "OneDrive", ".ssh", ".claude"].map((x) => join(home, x))];
+  if (wide.includes(real) || real === parse(real).root) return "Choose one project folder, not your whole home folder, Documents, Desktop or disk. For example:\n  mkdir my-office && cd my-office";
   return null;
 }
 
@@ -68,15 +74,17 @@ export function linkIn(text) {
 const say = (...a) => console.log(new Date().toTimeString().slice(0, 5), ...a);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let child = null;
-function claude(args, { input = "", cwd = process.cwd(), show = false } = {}) {
+function claude(args, { input = "", cwd = process.cwd(), show = false, minutes = 0 } = {}) {
   return new Promise((done) => {
-    let out = "";
+    let out = "", late = false;
+    const add = (d) => (out = (out + d).slice(-200_000));
     const p = child = spawn(CLAUDE, args, { cwd, stdio: show ? "inherit" : ["pipe", "pipe", "pipe"] });
     p.on("error", (e) => done({ code: e.code === "ENOENT" ? "missing" : 1, out: String(e.message) }));
-    p.on("close", (code) => { child = null; done({ code, out }); });
+    const stop = minutes && setTimeout(() => { late = true; p.kill("SIGTERM"); setTimeout(() => p.kill("SIGKILL"), 5000).unref(); }, minutes * 60_000);
+    p.on("close", (code) => { clearTimeout(stop); child = null; done({ code: late ? 1 : code, out: late ? `It took more than ${minutes} minutes, so I stopped it. For longer work use --max-minutes.` : out }); });
     if (show) return;
-    p.stdout.on("data", (d) => (out += d));
-    p.stderr.on("data", (d) => (out += d));
+    p.stdout.on("data", add);
+    p.stderr.on("data", add);
     p.stdin.on("error", () => {});
     p.stdin.end(input);
   });
@@ -112,7 +120,7 @@ async function connect() {
     say("Adding the office to Claude Code");
     const add = await claude(["mcp", "add", "--scope", "user", "--transport", "http", SERVER, MCP]);
     if (add.code !== 0) throw new Error("Claude Code could not add the office:\n" + add.out.trim());
-  } else if (!has.out.includes(MCP)) throw new Error(`Claude Code already has another connector named "${SERVER}". Remove it with: claude mcp remove ${SERVER}`);
+  } else if (!KNOWN.some((x) => has.out.includes(x))) throw new Error(`Claude Code already has another connector named "${SERVER}". Remove it with: claude mcp remove ${SERVER}`);
 }
 async function signIn() {
   say("Sign in to your office in the browser window that opens. It is free.");
@@ -161,7 +169,7 @@ async function start(o) {
       const id = same ? s.session : randomUUID();
       s.runs += 1; save(s);
       say("A task came in. Claude Code is working.");
-      const r = await claude(["-p", "--permission-mode", o.mode, ...OFFICE, same ? "--resume" : "--session-id", id], { input: TASK_PROMPT, cwd: o.folder });
+      const r = await claude(["-p", "--permission-mode", o.mode, ...OFFICE, same ? "--resume" : "--session-id", id], { input: TASK_PROMPT, cwd: o.folder, minutes: o.maxMinutes });
       const good = r.code === 0 && !r.out.includes("OFFICE_TOOLS_MISSING");
       Object.assign(s, good ? { session: id, folder: o.folder, sessionDay: day } : { session: null }); save(s);
       // Still waiting after a good run means that nothing was read, so it counts as a miss too.

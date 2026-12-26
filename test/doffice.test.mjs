@@ -26,7 +26,7 @@ if (a[0] === "--version") { console.log("9.9.9"); process.exit(0); }
 if (a[0] === "mcp") { note({ mcp: a.slice(1) }); if (a[1] === "get") { if (c.added) console.log((c.url || "${base}/office-mcp") + (c.pending ? " Pending approval" : "")); process.exit(c.added ? 0 : 1); } process.exit(0); }
 const t = fs.readFileSync(0, "utf8"), link = t.startsWith("Call the tool office_listen");
 note({ run: link ? "link" : "task", args: a, cwd: process.cwd() });
-if (link) console.log(c.noLink ? "OFFICE_TOOLS_MISSING" : "here: ${base}/office-listen?t=${TOKEN}'; while"); else { console.log("ok"); process.exit(c.taskCode || 0); }
+if (link) console.log(c.noLink ? "OFFICE_TOOLS_MISSING" : "here: ${base}/office-listen?t=${TOKEN}'; while"); else if (c.hang) setTimeout(() => {}, 60000); else { console.log("ok"); process.exit(c.taskCode || 0); }
 `);
   chmodSync(fake, 0o755);
   const p = spawn(process.execPath, [BIN, ...args], { cwd: work, env: { ...process.env, DOFFICE_URL: base, DOFFICE_CLAUDE: fake, DOFFICE_HOME: join(dir, "home"), DOFFICE_TICK: "15" } });
@@ -89,4 +89,13 @@ test("options, folder and link checks", () => {
   assert.equal(linkIn(`https://evil.example/office-listen?t=${TOKEN}`), null);
   assert.equal(linkIn(`https://tzedek.me.evil.example/office-listen?t=${TOKEN}`), null);
   assert.ok(existsSync(BIN));
+});
+test("a task that hangs is stopped, and does not hold the queue", async () => {
+  const r = await world({ words: ["NEW"], claude: { added: true, hang: true }, args: ["--max-minutes", "0.005"] });
+  assert.equal(r.code, 1); assert.match(r.out, /more than 0\.005 minutes/);
+});
+test("both addresses of the office are accepted, and shared folders are refused", async () => {
+  assert.match(folderProblem(join(homedir(), "Documents")) || "", /one project folder|There is no folder/);
+  assert.throws(() => options(["--max-minutes", "0"]), /max-minutes/);
+  const src = readFileSync(BIN, "utf8"); assert.match(src, /const KNOWN = \[MCP, `\$\{BASE\}\/office-mcp`\]/);
 });
