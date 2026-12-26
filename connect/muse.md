@@ -1,0 +1,45 @@
+# Connect Muse
+
+Address for every tool: `https://tzedek.me/office-mcp`
+
+[Watch the video: Full video: connecting Muse to the office](https://ogvltiflbdstwdacyboy.supabase.co/storage/v1/object/public/course-media/office-guides/en-1226/muse.mp4)
+
+**Step 1: Send Muse the ready message**
+
+Go to muse.ai, open a new chat and paste:
+
+```text
+Create a Custom Connector named The office for this remote MCP server: https://tzedek.me/office-mcp. Use Streamable HTTP with OAuth authentication.
+```
+
+![A message to Muse asking for a connector named The office](https://tzedek.me/blog-images/ai-office-whatsapp-guide/muse-ask.webp)
+
+**Step 2: Press Connect**
+
+Muse finds the office and shows a card.
+
+![The Office card in the Muse chat with a Connect button](https://tzedek.me/blog-images/ai-office-whatsapp-guide/muse-card.webp)
+
+**Step 3: Confirm in the window**
+
+Muse reminds you that this is a custom connector that Meta has not reviewed.
+
+![The Office connector window in Muse with a Connect button](https://tzedek.me/blog-images/ai-office-whatsapp-guide/muse-dialog.webp)
+
+**Step 4: Approve on the tzedek.me page**
+
+Sign in with the same AI TV account if asked. The page says exactly what the connection can read and write.
+
+![The tzedek.me approval page for connecting Muse to the office](https://tzedek.me/blog-images/ai-office-whatsapp-guide/en-consent-muse.webp)
+
+**Step 5: Go back to Muse and allow it**
+
+Press Allow once, or Always allow this site if you don't want to be asked every time.
+
+![Muse asks for permission to share information with tzedek.me](https://tzedek.me/blog-images/ai-office-whatsapp-guide/muse-permission.webp)
+
+**Step 6: Check that it works**
+
+Muse writes that the connection is active.
+
+![A Muse message: The office is connected and working](https://tzedek.me/blog-images/ai-office-whatsapp-guide/muse-ok.webp)

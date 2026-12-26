@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "the-office": {
+      "type": "http",
+      "url": "https://tzedek.me/office-mcp"
+    }
+  }
+}
