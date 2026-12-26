@@ -76,15 +76,15 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let child = null;
 function claude(args, { input = "", cwd = process.cwd(), show = false, minutes = 0 } = {}) {
   return new Promise((done) => {
-    let out = "", late = false;
-    const add = (d) => (out = (out + d).slice(-200_000));
+    let out = "", err = "", late = false;
     const p = child = spawn(CLAUDE, args, { cwd, stdio: show ? "inherit" : ["pipe", "pipe", "pipe"] });
     p.on("error", (e) => done({ code: e.code === "ENOENT" ? "missing" : 1, out: String(e.message) }));
     const stop = minutes && setTimeout(() => { late = true; p.kill("SIGTERM"); setTimeout(() => p.kill("SIGKILL"), 5000).unref(); }, minutes * 60_000);
-    p.on("close", (code) => { clearTimeout(stop); child = null; done({ code: late ? 1 : code, out: late ? `It took more than ${minutes} minutes, so I stopped it. For longer work use --max-minutes.` : out }); });
+    p.on("close", (code) => { clearTimeout(stop); child = null; done({ code: late ? 1 : code, out: late ? `It took more than ${minutes} minutes, so I stopped it. For longer work use --max-minutes.` : out + (err ? "\n" + err : "") }); });
     if (show) return;
-    p.stdout.on("data", add);
-    p.stderr.on("data", add);
+    // Two separate buffers, so a warning never lands in the middle of a JSON line.
+    p.stdout.setEncoding("utf8").on("data", (d) => (out = (out + d).slice(-20_000_000)));
+    p.stderr.setEncoding("utf8").on("data", (d) => (err = (err + d).slice(-20_000)));
     p.stdin.on("error", () => {});
     p.stdin.end(input);
   });
@@ -113,7 +113,7 @@ If the office tools are missing, reply only: OFFICE_TOOLS_MISSING`;
 const added = (r) => r.code === 0 && !/pending approval/i.test(r.out);
 
 /** The address field itself, compared in full: not a look-alike, and not an address that is only mentioned elsewhere. */
-export const addressOf = (out) => /^\s*URL:\s*(\S+)\s*$/im.exec(out)?.[1] || null;
+export const addressOf = (out) => /^\s*URL:\s*(\S+)\s*$/im.exec(out)?.[1].replace(/\/$/, "") || null;
 const isOffice = (r) => KNOWN.includes(addressOf(r.out));
 
 /** What really happened in a run: Claude Code lists every tool call and its result, one JSON per line. */

@@ -30,6 +30,7 @@ if (link) console.log(c.noLink ? "OFFICE_TOOLS_MISSING" : "here: ${base}/office-
   const tool = c.onlyAsks ? "office_ask" : "office_reply";
   const j = (x) => console.log(JSON.stringify(x));
   if (!c.silent) { j({ type: "assistant", message: { content: [{ type: "tool_use", id: "t1", name: "mcp__the-office__" + tool }] } }); j({ type: "user", message: { content: [{ type: "tool_result", tool_use_id: "t1", is_error: !!c.replyFails }] } }); }
+  if (c.noisy) { process.stderr.write("warning\\n".repeat(3000)); j({ type: "system", text: "x".repeat(400000) }); }
   j({ type: "result", result: "finished" }); process.exit(c.taskCode || 0);
 }
 `);
@@ -143,4 +144,9 @@ test("both real addresses are accepted, a third one is not", async () => {
   const src = readFileSync(BIN, "utf8"); const line = (u) => `the-office:\n  URL: ${u}\n`;
   const known = ["https://doffice.ai/mcp", "https://tzedek.me/office-mcp"];
   assert.ok(known.every((u) => known.includes(addressOf(line(u))))); assert.ok(!known.includes(addressOf(line("https://doffice.ai/mcp2")))); assert.match(src, /"https:\/\/doffice\.ai\/mcp"/);
+});
+test("long output and warnings do not hide an answer that arrived", async () => {
+  const r = await world({ words: ["WAIT", "NEW", "WAIT"], claude: { added: true, noisy: true }, args: ["--once"] });
+  assert.equal(r.code, 0, r.out); assert.match(r.out, /received the answer/);
+  assert.equal(addressOf("  URL: https://doffice.ai/mcp/\n"), "https://doffice.ai/mcp");
 });
