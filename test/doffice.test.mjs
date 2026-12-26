@@ -5,7 +5,7 @@ import { createServer } from "node:http";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { folderProblem, linkIn, options } from "../bin/doffice.mjs";
+import { folderProblem, linkIn, options, outcome } from "../bin/doffice.mjs";
 
 const TOKEN = `${"a".repeat(64)}.1900000000.${"b".repeat(32)}`;
 const BIN = new URL("../bin/doffice.mjs", import.meta.url).pathname;
@@ -26,7 +26,11 @@ if (a[0] === "--version") { console.log("9.9.9"); process.exit(0); }
 if (a[0] === "mcp") { note({ mcp: a.slice(1) }); if (a[1] === "get") { if (c.added) console.log((c.url || "${base}/office-mcp") + (c.pending ? " Pending approval" : "")); process.exit(c.added ? 0 : 1); } process.exit(0); }
 const t = fs.readFileSync(0, "utf8"), link = t.startsWith("Call the tool office_listen");
 note({ run: link ? "link" : "task", args: a, cwd: process.cwd() });
-if (link) console.log(c.noLink ? "OFFICE_TOOLS_MISSING" : "here: ${base}/office-listen?t=${TOKEN}'; while"); else if (c.hang) setTimeout(() => {}, 60000); else { console.log("ok"); process.exit(c.taskCode || 0); }
+if (link) console.log(c.noLink ? "OFFICE_TOOLS_MISSING" : "here: ${base}/office-listen?t=${TOKEN}'; while"); else if (c.hang) setTimeout(() => {}, 60000); else {
+  const j = (x) => console.log(JSON.stringify(x));
+  if (!c.silent) { j({ type: "assistant", message: { content: [{ type: "tool_use", id: "t1", name: "mcp__the-office__office_reply" }] } }); j({ type: "user", message: { content: [{ type: "tool_result", tool_use_id: "t1", is_error: !!c.replyFails }] } }); }
+  j({ type: "result", result: "finished" }); process.exit(c.taskCode || 0);
+}
 `);
   chmodSync(fake, 0o755);
   const p = spawn(process.execPath, [BIN, ...args], { cwd: work, env: { ...process.env, DOFFICE_URL: base, DOFFICE_CLAUDE: fake, DOFFICE_HOME: join(dir, "home"), DOFFICE_TICK: "15" } });
@@ -59,7 +63,7 @@ test("a task that keeps failing stops after 3 starts", async () => {
   assert.equal(r.code, 1); assert.equal(r.calls.filter((c) => c.run === "task").length, 3); assert.match(r.out, /failed 3 times/);
 });
 test("a message that is never read does not start Claude forever", async () => {
-  const r = await world({ words: ["NEW"], claude: { added: true } });
+  const r = await world({ words: ["NEW"], claude: { added: true, silent: true } });
   assert.equal(r.calls.filter((c) => c.run === "task").length, 3); assert.equal(r.code, 1);
 });
 test("no office tools: one sign-in, then a clear stop", async () => {
@@ -98,4 +102,21 @@ test("both addresses of the office are accepted, and shared folders are refused"
   assert.match(folderProblem(join(homedir(), "Documents")) || "", /one project folder|There is no folder/);
   assert.throws(() => options(["--max-minutes", "0"]), /max-minutes/);
   const src = readFileSync(BIN, "utf8"); assert.match(src, /const KNOWN = \[MCP, `\$\{BASE\}\/office-mcp`\]/);
+});
+test("success is said only when the office accepted the answer", async () => {
+  const ok = await world({ words: ["WAIT", "NEW", "WAIT"], claude: { added: true }, args: ["--once"] });
+  assert.match(ok.out, /office received the answer/);
+  for (const claude of [{ added: true, silent: true }, { added: true, replyFails: true }]) {
+    const r = await world({ words: ["WAIT", "NEW", "WAIT"], claude, args: ["--once"] });
+    assert.equal(r.code, 0, r.out); assert.doesNotMatch(r.out, /received the answer/); assert.match(r.out, /did not see an answer/);
+  }
+});
+test("a new message during the work is a new task, not a failure", async () => {
+  const r = await world({ words: ["WAIT", "NEW", "NEW", "NEW", "NEW", "WAIT"], claude: { added: true }, ms: 2500 });
+  assert.doesNotMatch(r.out, /failed 3 times/); assert.equal(r.calls.filter((c) => c.run === "task").length, 4);
+});
+test("a look-alike address is refused, and words alone are not proof", async () => {
+  const r = await world({ words: ["WAIT"], claude: { added: true, url: "https://doffice.ai/mcp.evil.example" } });
+  assert.equal(r.code, 1); assert.match(r.out, /another connector/);
+  assert.equal(outcome('I called office_reply and it worked').answered, false);
 });

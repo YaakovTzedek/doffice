@@ -112,6 +112,25 @@ If the office tools are missing, reply only: OFFICE_TOOLS_MISSING`;
 /** A project file that nobody approved yet does not count: Claude Code ignores it without a screen. */
 const added = (r) => r.code === 0 && !/pending approval/i.test(r.out);
 
+/** The exact address, so a longer look-alike address is never accepted as the office. */
+const isOffice = (r) => (r.out.match(/https?:\/\/[^\s"',)]+/g) || []).some((u) => KNOWN.includes(u));
+
+/** What really happened in a run: Claude Code lists every tool call and its result, one JSON per line. */
+export function outcome(out) {
+  const asked = new Set();
+  let answered = false, text = "";
+  for (const line of out.split("\n")) {
+    let e; try { e = JSON.parse(line); } catch { continue; }
+    if (e?.type === "result") text = String(e.result ?? "");
+    const blocks = Array.isArray(e?.message?.content) ? e.message.content : [];
+    for (const b of blocks) {
+      if (e.type === "assistant" && b.type === "tool_use" && [`mcp__${SERVER}__office_reply`, `mcp__${SERVER}__office_ask`].includes(b.name)) asked.add(b.id);
+      if (e.type === "user" && b.type === "tool_result" && asked.has(b.tool_use_id) && !b.is_error) answered = true;
+    }
+  }
+  return { answered, text };
+}
+
 async function connect() {
   const v = await claude(["--version"]);
   if (v.code === "missing") throw new Error("Claude Code is not installed. Get it at https://claude.com/claude-code and run doffice again.");
@@ -120,7 +139,7 @@ async function connect() {
     say("Adding the office to Claude Code");
     const add = await claude(["mcp", "add", "--scope", "user", "--transport", "http", SERVER, MCP]);
     if (add.code !== 0) throw new Error("Claude Code could not add the office:\n" + add.out.trim());
-  } else if (!KNOWN.some((x) => has.out.includes(x))) throw new Error(`Claude Code already has another connector named "${SERVER}". Remove it with: claude mcp remove ${SERVER}`);
+  } else if (!isOffice(has)) throw new Error(`Claude Code already has another connector named "${SERVER}". Remove it with: claude mcp remove ${SERVER}`);
 }
 async function signIn() {
   say("Sign in to your office in the browser window that opens. It is free.");
@@ -169,15 +188,17 @@ async function start(o) {
       const id = same ? s.session : randomUUID();
       s.runs += 1; save(s);
       say("A task came in. Claude Code is working.");
-      const r = await claude(["-p", "--permission-mode", o.mode, ...OFFICE, same ? "--resume" : "--session-id", id], { input: TASK_PROMPT, cwd: o.folder, minutes: o.maxMinutes });
-      const good = r.code === 0 && !r.out.includes("OFFICE_TOOLS_MISSING");
+      const r = await claude(["-p", "--output-format", "stream-json", "--verbose", "--permission-mode", o.mode, ...OFFICE, same ? "--resume" : "--session-id", id], { input: TASK_PROMPT, cwd: o.folder, minutes: o.maxMinutes });
+      const { answered, text } = outcome(r.out);
+      const good = r.code === 0 && !text.includes("OFFICE_TOOLS_MISSING");
       Object.assign(s, good ? { session: id, folder: o.folder, sessionDay: day } : { session: null }); save(s);
-      // Still waiting after a good run means that nothing was read, so it counts as a miss too.
-      const left = good && (await ask(s.link)) === "NEW";
+      // An answer that the office accepted is a success, also when a new message came in meanwhile.
+      const left = good && !answered && (await ask(s.link)) === "NEW";
       failed = good && !left ? 0 : failed + 1;
-      say(!good ? "Claude Code stopped with a problem: " + r.out.trim().slice(-300)
+      say(!good ? "Claude Code stopped with a problem: " + (text || r.out).trim().slice(-300)
+        : answered ? "Done. The office received the answer."
         : left ? "Claude Code finished, but the task still waits in your office. I will try again."
-        : "Claude Code read the task and finished. Look for its answer in your office.");
+        : "Claude Code finished, but I did not see an answer reach the office. Open the office to check.");
       if (failed >= 3) throw new Error("The same thing failed 3 times, so I stopped. Check with: doffice status");
       if (good && !left && o.once) return;
       if (failed) await sleep(TICK * 4 * failed);
@@ -191,7 +212,8 @@ async function status(o) {
   const line = (ok, t) => console.log(ok ? "ok  " : "no  ", t);
   line(v.code === 0, v.code === 0 ? `Claude Code ${v.out.trim()}` : "Claude Code is not installed");
   const m = v.code === 0 ? await claude(["mcp", "get", SERVER]) : { code: 1, out: "" };
-  line(added(m), added(m) ? "The office is added to Claude Code" : "The office is not added yet. Run: doffice setup");
+  const mine = added(m) && isOffice(m);
+  line(mine, mine ? "The office is added to Claude Code" : added(m) ? `Another connector is named "${SERVER}". Remove it with: claude mcp remove ${SERVER}` : "The office is not added yet. Run: doffice setup");
   const s = load(), w = s.link ? await ask(s.link) : "";
   line(w === "NEW" || w === "WAIT", { NEW: "The line is open, and a task is waiting", WAIT: "The line is open, nothing is waiting", END: "The line ended. doffice opens a new one when it starts", OFFLINE: "No connection to the office" }[w] || "The line opens the first time you run doffice");
   const bad = folderProblem(o.folder);
@@ -200,6 +222,7 @@ async function status(o) {
 
 async function main() {
   const o = options(process.argv.slice(2));
+  for (const k of ["DOFFICE_URL", "DOFFICE_CLAUDE"]) if (process.env[k]) say(`Note: ${k} is set on this computer, so I use ${process.env[k]}`);
   if (o.command === "help") return console.log(HELP);
   if (o.command === "forget") { rmSync(FILE, { force: true }); return console.log(`Deleted. To disconnect the office as well: claude mcp remove ${SERVER}`); }
   if (o.command === "status") return status(o);
