@@ -8,6 +8,10 @@
 
 [![doffice MCP connector](https://glama.ai/mcp/connectors/ai.doffice/office/badges/score.svg)](https://glama.ai/mcp/connectors/ai.doffice/office)
 
+[![Listed on chen.media/mcp](https://chen.media/mcp/badge/ai-doffice-office.svg)](https://chen.media/mcp/ai-doffice-office)
+
+Find us on the [Chen Media MCP Directory](https://chen.media/mcp)
+
 > **Early version.** The office is live. This program for your computer is new (0.1) and has had little use outside our tests. Try it in an empty folder first, and [tell us](https://github.com/YaakovTzedek/doffice/issues) what breaks.
 
 ## Start
