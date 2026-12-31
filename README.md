@@ -23,7 +23,7 @@ mkdir my-office && cd my-office
 npx github:YaakovTzedek/doffice
 ```
 
-The first time, a browser window opens so you can sign in to your office. It is free and needs no card. Then this computer is on duty:
+The first time, a browser window opens so you can sign in to your office. Listening on this computer is part of the [AI TV](https://tzedek.me/en/ai-tv) plan. Then this computer is on duty:
 
 ```text
 09:12 On duty in /Users/you/my-office
@@ -107,7 +107,7 @@ What is kept and why: [privacy policy](https://tzedek.me/en/privacy).
 
 ## What does it cost?
 
-The office, the connections, the tasks and the approvals are free. Each AI runs on your own plan and limits with its company. doffice is part of [AI TV](https://tzedek.me/en/ai-tv), where a plan adds courses, lessons your AI can open while it works, and a library of ready skills.
+The office with one AI, its tasks and approvals cost nothing. Several AIs together, waking them from your phone, the ready skills and the games come with an AI TV plan. Whoever opened an office before this change keeps everything. Each AI runs on your own plan and limits with its company. doffice is part of [AI TV](https://tzedek.me/en/ai-tv), where the plan also has the courses and lessons your AI can open while it works.
 
 ## What is open and what is not
 
