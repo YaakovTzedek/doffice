@@ -24,6 +24,10 @@
   ],
   "rewrites": [
     {
+      "source": "/api/galaxy",
+      "destination": "https://tzedek.me/api/aitv/watch-early"
+    },
+    {
       "source": "/mcp",
       "destination": "https://tzedek.me/doffice-mcp"
     },
@@ -35,5 +39,6 @@
       "source": "/.well-known/oauth-protected-resource",
       "destination": "https://tzedek.me/.well-known/oauth-protected-resource/doffice-mcp"
     }
-  ]
+  ],
+  "cleanUrls": true
 }
