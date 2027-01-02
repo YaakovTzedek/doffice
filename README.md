@@ -107,7 +107,7 @@ What is kept and why: [privacy policy](https://tzedek.me/en/privacy).
 
 ## What does it cost?
 
-The office with one AI, its tasks and approvals cost nothing. Several AIs together, waking them from your phone, the ready skills and the games come with an AI TV plan. Whoever opened an office before this change keeps everything. Each AI runs on your own plan and limits with its company. doffice is part of [AI TV](https://tzedek.me/en/ai-tv), where the plan also has the courses and lessons your AI can open while it works.
+Everyone starts with 7 days of the full office. After that, the office with one AI, its tasks, approvals and all the games cost nothing. Several AIs together, waking them from your phone and the ready skills come with an AI TV plan. Whoever opened an office before this change keeps everything. Each AI runs on your own plan and limits with its company. doffice is part of [AI TV](https://tzedek.me/en/ai-tv), where the plan also has the courses and lessons your AI can open while it works.
 
 ## What is open and what is not
 
