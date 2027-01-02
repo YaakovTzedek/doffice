@@ -49,9 +49,10 @@ footer{padding:28px 0;font-size:16px;color:#D5DEEE}footer a{color:#fff;margin-in
 <div class="w"><footer><a href="/">doffice.ai</a><a href="https://tzedek.me/privacy">פרטיות</a><a href="https://tzedek.me/terms">תנאים</a></footer></div>
 <script>
 document.querySelector(".snd").addEventListener("click",function(){var y=document.getElementById("yt");["unMute","playVideo"].forEach(function(c){y.contentWindow.postMessage(JSON.stringify({event:"command",func:c,args:[]}),"https://www.youtube-nocookie.com")});y.contentWindow.postMessage(JSON.stringify({event:"command",func:"seekTo",args:[0,true]}),"https://www.youtube-nocookie.com");this.remove();y.focus()});
+var Q={},R="";try{var q=new URLSearchParams(location.search);["source","medium","campaign"].forEach(function(k){var v=q.get("utm_"+k);if(v)Q[k]=v});R=document.referrer?new URL(document.referrer).hostname:""}catch(x){}
 var f=document.getElementById("f"),er=f.querySelector(".er"),M={name:"חסר שם מלא",email:"המייל לא נראה תקין",phone:"מספר הוואטסאפ לא נראה תקין",watch:"צריך לבחור שעון",consent:"צריך לסמן את האישור כדי שנוכל לשלוח את ההתקנה"};
 f.addEventListener("submit",async function(e){e.preventDefault();er.textContent="";var b=f.querySelector("button");b.disabled=true;
-try{var r=await fetch("/api/galaxy",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:f.name.value,email:f.email.value,phone:f.phone.value,watch:f.watch.value,website:f.website.value,consent:f.consent.checked})}),j=await r.json();
+try{var r=await fetch("/api/galaxy",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:f.name.value,email:f.email.value,phone:f.phone.value,watch:f.watch.value,website:f.website.value,consent:f.consent.checked,utm:Q,ref:R})}),j=await r.json();
 if(r.ok){document.getElementById("box").innerHTML='<div class="ok" tabindex="-1"><img src="/galaxy/yes.png" alt=""><h2>נרשמת!</h2><p>נוסיף אותך לרשימת הבודקים ונשלח לך בוואטסאפ את הקישור ואת ההסבר.</p></div>';document.querySelector(".ok").focus();return}
 er.textContent=M[j.error]||"משהו לא עבד. אפשר לנסות שוב בעוד רגע.";if(M[j.error])f.elements[j.error].focus()}catch(x){er.textContent="אין חיבור. אפשר לנסות שוב."}b.disabled=false});
 </script>
