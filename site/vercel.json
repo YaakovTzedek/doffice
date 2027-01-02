@@ -40,5 +40,12 @@
       "destination": "https://tzedek.me/.well-known/oauth-protected-resource/doffice-mcp"
     }
   ],
-  "cleanUrls": true
+  "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/apple",
+      "destination": "/galaxy?watch=apple",
+      "permanent": false
+    }
+  ]
 }
