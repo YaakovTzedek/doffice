@@ -11,7 +11,7 @@ Address for every tool: `https://doffice.ai/mcp`
 Go to muse.ai, open a new chat and paste:
 
 ```text
-Create a Custom Connector named The office for this remote MCP server: https://doffice.ai/mcp. Use Streamable HTTP with OAuth authentication.
+Create a Custom Connector named The office for this remote MCP server: https://doffice.ai/mcp. Use Streamable HTTP with OAuth authentication. If a client ID is required, it is: muse
 ```
 
 ![A message to Muse asking for a connector named The office](https://tzedek.me/blog-images/ai-office-whatsapp-guide/muse-ask.webp)
@@ -27,6 +27,8 @@ Muse finds the office and shows a card.
 Muse reminds you that this is a custom connector that Meta has not reviewed.
 
 ![The Office connector window in Muse with a Connect button](https://tzedek.me/blog-images/ai-office-whatsapp-guide/muse-dialog.webp)
+
+**Does Muse ask for a client ID?** It happens in some accounts. Type `muse`, in small letters, and go on. Leave a client secret field empty.
 
 **Step 4: Approve on the tzedek.me page**
 
