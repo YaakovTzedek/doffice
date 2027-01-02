@@ -46,6 +46,11 @@
       "source": "/apple",
       "destination": "/galaxy?watch=apple",
       "permanent": false
+    },
+    {
+      "source": "/garmin",
+      "destination": "/galaxy?watch=garmin",
+      "permanent": false
     }
   ]
 }
